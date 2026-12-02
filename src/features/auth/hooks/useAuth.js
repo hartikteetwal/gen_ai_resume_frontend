@@ -23,7 +23,7 @@ console.log(error)
         }
     }
 
-    const handleRegister = async(email,password) => {
+    const handleRegister = async (email, password, username) => {
         try {
             
         setLoading(true)

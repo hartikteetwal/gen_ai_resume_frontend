@@ -5,7 +5,7 @@ const api = axios.create({
     withCredentials: true
 })
 
-export async function register(username, email, password) {
+export async function register(email, password,username) {
     try {
 
         const res = await api.post("/api/auth/register", { username, email, password })

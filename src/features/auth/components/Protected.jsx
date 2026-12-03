@@ -1,57 +1,21 @@
-import { Navigate } from "react-router";
 import { useAuth } from "../hooks/useAuth";
-
+import { Navigate } from "react-router";
 import React from 'react'
+import LoadingScreen from '../../../components/LoadingScreen'
 
 const Protected = ({children}) => {
-    const { loading, user } = useAuth()
-    
-  if (loading) {
-    return (
-      <main className="reports-container">
-        <div className="loading-screen">
-          <div className="loading-spinner"></div>
-          <h1>Loading Fatching User...</h1>
-          <p>Please wait while we validate user login or not</p>
-        </div>
-      </main>
-    )
-  }
+    const { loading,user } = useAuth()
 
 
-    if (!user) {
-        return <Navigate to={"/login"}/>
+    if(loading){
+        return <LoadingScreen title='Checking your session' detail='Securely opening your workspace.' />
     }
 
-  return (
-    <div>
-      {children}
-    </div>
-  )
+    if(!user){
+        return <Navigate to={'/login'} />
+    }
+
+    return children
 }
 
-const AuthProtected = ({ children }) => {
-  const { loading, user } = useAuth();
-
-  if (loading) {
-    return (
-      <main className="reports-container">
-        <div className="loading-screen">
-          <div className="loading-spinner"></div>
-          <h1>Loading Fatching User...</h1>
-          <p>Please wait while we validate user login or not</p>
-        </div>
-      </main>
-    )
-  }
-
-  // Logged in user ko home bhejo
-  if (user) {
-    return <Navigate to="/" replace />;
-  }
-
-  // Logged out user ko login page dikhao
-  return children;
-};
-
-export {Protected,AuthProtected}
+export default Protected

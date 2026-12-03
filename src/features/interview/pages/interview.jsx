@@ -1,268 +1,224 @@
-import React, { useState, useEffect } from 'react';
-import { FiChevronRight, FiCheckCircle, FiMenu, FiX, FiArrowLeft, FiDownload } from 'react-icons/fi';
-import { MdOutlineAutoAwesome } from 'react-icons/md';
-import '../style/interview.scss';
-import { useInterview } from '../hooks/useInterview';
-import { useNavigate, useParams } from 'react-router';
+import React, { useState } from 'react'
+import '../style/interview.scss'
+import { useInterview } from '../hooks/useInterview.js'
+import { useNavigate, useParams } from 'react-router'
+import LoadingScreen from '../../../components/LoadingScreen'
+import AppHeader from '../../../components/AppHeader'
 
+
+
+const NAV_ITEMS = [
+    { id: 'technical', label: 'Technical Questions', icon: (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>) },
+    { id: 'behavioral', label: 'Behavioral Questions', icon: (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>) },
+    { id: 'roadmap', label: 'Road Map', icon: (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11" /></svg>) },
+]
+
+// ── Sub-components ────────────────────────────────────────────────────────────
+const QuestionCard = ({ item, index }) => {
+    const [ open, setOpen ] = useState(false)
+    return (
+        <div className='q-card'>
+            <div className='q-card__header' onClick={() => setOpen(o => !o)}>
+                <span className='q-card__index'>Q{index + 1}</span>
+                <p className='q-card__question'>{item.question}</p>
+                <span className={`q-card__chevron ${open ? 'q-card__chevron--open' : ''}`}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+                </span>
+            </div>
+            {open && (
+                <div className='q-card__body'>
+                    <div className='q-card__section'>
+                        <span className='q-card__tag q-card__tag--intention'>Intention</span>
+                        <p>{item.intention}</p>
+                    </div>
+                    <div className='q-card__section'>
+                        <span className='q-card__tag q-card__tag--answer'>Model Answer</span>
+                        <p>{item.answer}</p>
+                    </div>
+                </div>
+            )}
+        </div>
+    )
+}
+
+const RoadMapDay = ({ day }) => (
+    <div className='roadmap-day'>
+        <div className='roadmap-day__header'>
+            <span className='roadmap-day__badge'>Day {day.day}</span>
+            <h3 className='roadmap-day__focus'>{day.focus}</h3>
+        </div>
+        <ul className='roadmap-day__tasks'>
+            {day.tasks.map((task, i) => (
+                <li key={i}>
+                    <span className='roadmap-day__bullet' />
+                    {task}
+                </li>
+            ))}
+        </ul>
+    </div>
+)
+
+// ── Main Component ────────────────────────────────────────────────────────────
 const Interview = () => {
-    const [activeTab, setActiveTab] = useState('technical');
-    const [expandedIndex, setExpandedIndex] = useState(null);
-    const [isMobile, setIsMobile] = useState(false);
-    const [showLeftSidebar, setShowLeftSidebar] = useState(false);
-    const [showRightSidebar, setShowRightSidebar] = useState(false);
-
+    const [ activeNav, setActiveNav ] = useState('technical')
+    const { report, error, loading, getResumePdf } = useInterview()
+    const { interviewId } = useParams()
     const navigate = useNavigate()
 
-    const { interviewId } = useParams()
+    if (loading && !report) {
+        return <LoadingScreen title='Opening your interview plan' detail='Loading your questions, insights, and preparation roadmap.' />
+    }
 
-    const { report: data, getReportById, loading, getResumePdf} = useInterview()
-
-
-
-    // Check if mobile
-    useEffect(() => {
-        const checkMobile = () => {
-            setIsMobile(window.innerWidth < 1024);
-        };
-
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-        return () => window.removeEventListener('resize', checkMobile);
-    }, []);
-
-    // Close sidebars when changing tabs
-    useEffect(() => {
-        setShowLeftSidebar(false);
-        setShowRightSidebar(false);
-    }, [activeTab]);
-
-    const getSeverityColor = (severity) => {
-        switch (severity) {
-            case 'high':
-                return '#ef4444';
-            case 'medium':
-                return '#f59e0b';
-            case 'low':
-                return '#10b981';
-            default:
-                return '#3b82f6';
-        }
-    };
-
-
-
-    if (loading) {
+    if (!report) {
         return (
-            <main className="reports-container">
-                <div className="loading-screen">
-                    <div className="loading-spinner"></div>
-                    <h1>Loading your interview plans...</h1>
-                    <p>Please wait while we fetch your report</p>
+            <main className='report-load-error'>
+                <div>
+                    <h1>We couldn't open this report</h1>
+                    <p>{error?.response?.data?.message || 'It may have been removed, or there was a problem loading it.'}</p>
+                    <button className='interview-home-link' onClick={() => navigate('/')}>Back to Home</button>
                 </div>
             </main>
         )
     }
 
-    if (!data) {
-        return (
-            <main className="loading-screen">
-                <h1>No Data Found</h1>
-            </main>
-        )
-    }
-    const renderContent = () => {
-        if (activeTab === 'technical' || activeTab === 'behavioral') {
-            const questions = activeTab === 'technical' ? data?.technicalQuestions || [] : data?.behavioralQuestions || [];
+    const scoreColor =
+        report.matchScore >= 80 ? 'score--high' :
+            report.matchScore >= 60 ? 'score--mid' : 'score--low'
 
-            return (
-                <div className="questions-container">
-                    {questions.map((item, index) => (
-                        <div key={index} className="question-card">
-                            <div
-                                className="question-header"
-                                onClick={() => setExpandedIndex(expandedIndex === index ? null : index)}
-                            >
-                                <div className="question-title">
-                                    <span className="question-number">Q{index + 1}</span>
-                                    <p>{item.question}</p>
-                                </div>
-                                <FiChevronRight
-                                    className={`chevron ${expandedIndex === index ? 'expanded' : ''}`}
-                                />
-                            </div>
-
-                            {expandedIndex === index && (
-                                <div className="question-details">
-                                    <div className="detail-section">
-                                        <h4>Intention</h4>
-                                        <p>{item.intention}</p>
-                                    </div>
-                                    <div className="detail-section">
-                                        <h4>Answer</h4>
-                                        <p>{item.answer}</p>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    ))}
-                </div>
-            );
-        }
-
-        if (activeTab === 'roadmap') {
-            return (
-                <div className="roadmap-container">
-                    {data.preparationPlan.map((day, index) => (
-                        <div key={index} className="roadmap-card">
-                            <div className="roadmap-header">
-                                <div className="day-badge">Day {day.day}</div>
-                                <h3>{day.focus}</h3>
-                            </div>
-                            <ul className="tasks-list">
-                                {day.tasks.map((task, taskIndex) => (
-                                    <li key={taskIndex}>
-                                        <FiCheckCircle className="task-icon" />
-                                        {task}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    ))}
-                </div>
-            );
-        }
-    };
 
     return (
-        <main className="interview">
-            <div className="interview-container">
-                {/* Mobile Header Controls */}
-                {isMobile && (
-                    <div className="mobile-header">
-                        <button
-                            className="mobile-btn menu-btn"
-                            onClick={() => setShowLeftSidebar(!showLeftSidebar)}
-                        >
-                            <FiMenu />
-                        </button>
-                        <h2 className="mobile-title">Interview Report</h2>
-                        <button
-                            className="mobile-btn gaps-btn"
-                            onClick={() => setShowRightSidebar(!showRightSidebar)}
-                        >
-                            <MdOutlineAutoAwesome />
-                        </button>
-                    </div>
-                )}
+        <div className='interview-page'>
+            {loading && (
+                <LoadingScreen
+                    mode='overlay'
+                    title='Preparing your download'
+                    detail='Your resume PDF is being prepared.'
+                />
+            )}
+            <AppHeader />
+            {error && (
+                <p className='interview-error' role='alert'>
+                    {error.response?.data?.message || 'Unable to complete that action. Please try again.'}
+                </p>
+            )}
+            <header className='interview-topbar'>
+                <button className='interview-home-link' onClick={() => navigate('/')}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6" />
+                        <path d="M20 12H9" />
+                    </svg>
+                    <span>Back to Home</span>
+                </button>
+                <div className='interview-topbar__title'>
+                    <span className='interview-topbar__label'>YOUR INTERVIEW PLAN</span>
+                    <strong>{report.title || 'Interview Report'}</strong>
+                </div>
+            </header>
+            <div className='interview-layout'>
 
-                {/* Left Sidebar */}
-                <aside className={`sidebar left-sidebar ${isMobile && showLeftSidebar ? 'active' : ''}`}>
-                    <div className="sidebar-header">
-                        <h3>Interview Report</h3>
-                        {isMobile && (
+                {/* ── Left Nav ── */}
+                <nav className='interview-nav'>
+                    <div className="nav-content">
+                        <p className='interview-nav__label'>Sections</p>
+                        {NAV_ITEMS.map(item => (
                             <button
-                                className="close-btn"
-                                onClick={() => setShowLeftSidebar(false)}
+                                key={item.id}
+                                className={`interview-nav__item ${activeNav === item.id ? 'interview-nav__item--active' : ''}`}
+                                onClick={() => setActiveNav(item.id)}
                             >
-                                <FiX />
+                                <span className='interview-nav__icon'>{item.icon}</span>
+                                {item.label}
                             </button>
-                        )}
-                    </div>
-
-                    <nav className="sidebar-nav">
-                        <button
-                            className={`nav-button ${activeTab === 'technical' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('technical')}
-                        >
-                            Technical Questions
-                        </button>
-                        <button
-                            className={`nav-button ${activeTab === 'behavioral' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('behavioral')}
-                        >
-                            Behavioral Questions
-                        </button>
-                        <button
-                            className={`nav-button ${activeTab === 'roadmap' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('roadmap')}
-                        >
-                            Preparation Road Map
-                        </button>
-                    </nav>
-
-                    <div className="match-score">
-                        <div className="score-circle">
-                            <span>{Math.round(data?.matchScore)}%</span>
-                        </div>
-                        <p>Match Score</p>
-                    </div>
-
-                    <button className="view-btn" onClick={()=>getResumePdf(interviewId)}>
-                        <FiDownload size={16} /> Download Resume
-                    </button>
-                </aside>
-
-                {/* Main Content */}
-                <section className="main-content">
-                    <header className='reports-header'>
-                        <div className="content-header">
-                            <h2>
-                                {activeTab === 'technical' && 'Technical Questions'}
-                                {activeTab === 'behavioral' && 'Behavioral Questions'}
-                                {activeTab === 'roadmap' && 'Preparation Road Map'}
-                            </h2>
-                            <p>
-                                {activeTab === 'technical' && 'Questions focused on your technical knowledge and skills'}
-                                {activeTab === 'behavioral' && 'Questions to assess your soft skills and experience'}
-                                {activeTab === 'roadmap' && 'Your personalized preparation plan for the interview'}
-                            </p>
-                        </div>
-                        <button
-                            className="create-report-btn"
-                            onClick={() => navigate(-1)}
-                        >
-                            <FiArrowLeft />Back
-                        </button>
-                    </header>
-                    {renderContent()}
-                </section>
-
-                {/* Right Sidebar - Skill Gaps */}
-                <aside className={`sidebar right-sidebar ${isMobile && showRightSidebar ? 'active' : ''}`}>
-                    <div className="sidebar-header">
-                        <MdOutlineAutoAwesome className="header-icon" />
-                        <h3>Skill Gaps</h3>
-                        {isMobile && (
-                            <button
-                                className="close-btn"
-                                onClick={() => setShowRightSidebar(false)}
-                            >
-                                <FiX />
-                            </button>
-                        )}
-                    </div>
-
-                    <div className="skill-gaps-list">
-                        {data.skillGaps.map((gap, index) => (
-                            <div key={index} className="skill-gap-item">
-                                <div
-                                    className="severity-indicator"
-                                    style={{ borderColor: getSeverityColor(gap.severity) }}
-                                >
-                                    <div
-                                        className="severity-dot"
-                                        style={{ backgroundColor: getSeverityColor(gap.severity) }}
-                                    />
-                                </div>
-                                <span className="skill-text">{gap.skill}</span>
-                            </div>
                         ))}
                     </div>
+                    <button
+                        onClick={() => { getResumePdf(interviewId) }}
+                        className='button primary-button' >
+                        <svg height={"0.8rem"} style={{ marginRight: "0.8rem" }} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M10.6144 17.7956 11.492 15.7854C12.2731 13.9966 13.6789 12.5726 15.4325 11.7942L17.8482 10.7219C18.6162 10.381 18.6162 9.26368 17.8482 8.92277L15.5079 7.88394C13.7092 7.08552 12.2782 5.60881 11.5105 3.75894L10.6215 1.61673C10.2916.821765 9.19319.821767 8.8633 1.61673L7.97427 3.75892C7.20657 5.60881 5.77553 7.08552 3.97685 7.88394L1.63658 8.92277C.868537 9.26368.868536 10.381 1.63658 10.7219L4.0523 11.7942C5.80589 12.5726 7.21171 13.9966 7.99275 15.7854L8.8704 17.7956C9.20776 18.5682 10.277 18.5682 10.6144 17.7956ZM19.4014 22.6899 19.6482 22.1242C20.0882 21.1156 20.8807 20.3125 21.8695 19.8732L22.6299 19.5353C23.0412 19.3526 23.0412 18.7549 22.6299 18.5722L21.9121 18.2532C20.8978 17.8026 20.0911 16.9698 19.6586 15.9269L19.4052 15.3156C19.2285 14.8896 18.6395 14.8896 18.4628 15.3156L18.2094 15.9269C17.777 16.9698 16.9703 17.8026 15.956 18.2532L15.2381 18.5722C14.8269 18.7549 14.8269 19.3526 15.2381 19.5353L15.9985 19.8732C16.9874 20.3125 17.7798 21.1156 18.2198 22.1242L18.4667 22.6899C18.6473 23.104 19.2207 23.104 19.4014 22.6899Z"></path></svg>
+                        Download Resume
+                    </button>
+                </nav>
+
+                <div className='interview-divider' />
+
+                {/* ── Center Content ── */}
+                <main className='interview-content'>
+                    {activeNav === 'technical' && (
+                        <section>
+                            <div className='content-header'>
+                                <h2>Technical Questions</h2>
+                                <span className='content-header__count'>{report.technicalQuestions.length} questions</span>
+                            </div>
+                            <div className='q-list'>
+                                {report.technicalQuestions.map((q, i) => (
+                                    <QuestionCard key={i} item={q} index={i} />
+                                ))}
+                            </div>
+                        </section>
+                    )}
+
+                    {activeNav === 'behavioral' && (
+                        <section>
+                            <div className='content-header'>
+                                <h2>Behavioral Questions</h2>
+                                <span className='content-header__count'>{report.behavioralQuestions.length} questions</span>
+                            </div>
+                            <div className='q-list'>
+                                {report.behavioralQuestions.map((q, i) => (
+                                    <QuestionCard key={i} item={q} index={i} />
+                                ))}
+                            </div>
+                        </section>
+                    )}
+
+                    {activeNav === 'roadmap' && (
+                        <section>
+                            <div className='content-header'>
+                                <h2>Preparation Road Map</h2>
+                                <span className='content-header__count'>{report.preparationPlan.length}-day plan</span>
+                            </div>
+                            <div className='roadmap-list'>
+                                {report.preparationPlan.map((day) => (
+                                    <RoadMapDay key={day.day} day={day} />
+                                ))}
+                            </div>
+                        </section>
+                    )}
+                </main>
+
+                <div className='interview-divider' />
+
+                {/* ── Right Sidebar ── */}
+                <aside className='interview-sidebar'>
+
+                    {/* Match Score */}
+                    <div className='match-score'>
+                        <p className='match-score__label'>Match Score</p>
+                        <div className={`match-score__ring ${scoreColor}`}>
+                            <span className='match-score__value'>{report.matchScore}</span>
+                            <span className='match-score__pct'>%</span>
+                        </div>
+                        <p className='match-score__sub'>Strong match for this role</p>
+                    </div>
+
+                    <div className='sidebar-divider' />
+
+                    {/* Skill Gaps */}
+                    <div className='skill-gaps'>
+                        <p className='skill-gaps__label'>Skill Gaps</p>
+                        <div className='skill-gaps__list'>
+                            {report.skillGaps.map((gap, i) => (
+                                <span key={i} className={`skill-tag skill-tag--${gap.severity}`}>
+                                    {gap.skill}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+
                 </aside>
             </div>
-        </main>
-    );
-};
+        </div>
+    )
+}
 
-export default Interview;
+export default Interview

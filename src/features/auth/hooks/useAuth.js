@@ -1,81 +1,29 @@
-import { useContext, useEffect } from "react"
-import { AuthContext } from "../auth.contex"
-import {login,register,logout,getMe} from "../services/auth.api"
+import { useContext } from "react";
+import { AuthContext } from "../auth.context";
+import { login, register, logout } from "../services/auth.api";
+
 
 
 export const useAuth = () => {
+
     const context = useContext(AuthContext)
+    const { user, setUser, loading } = context
 
-    const { user, setUser, loading, setLoading } = context
 
-    const handleLogin = async (email, password) => {
-        try {
-        setLoading(true)
-
-        const data = await login(email, password)
-        setUser(data?.user)
-        setLoading(false)
-
-        } catch (error) {
-console.log(error)
-        } finally {
-            setLoading(false)
-        }
+    const handleLogin = async ({ email, password }) => {
+        const data = await login({ email, password })
+        setUser(data.user)
     }
 
-    const handleRegister = async (email, password, username) => {
-        try {
-            
-        setLoading(true)
-
-        const data = await register(email, password,username)
-
-        setUser(data?.user)
-        setLoading(false)
-
-        } catch (error) {
-            console.log(error)
-        } finally {
-            setLoading(false)
-        }
+    const handleRegister = async ({ username, email, password }) => {
+        const data = await register({ username, email, password })
+        setUser(data.user)
     }
 
     const handleLogout = async () => {
-        try {
-            
-        setLoading(true)
-        const data = await logout()
+        await logout()
         setUser(null)
-        setLoading(false)
-
-        } catch (error) {
-            console.log(error)
-        } finally {
-            setLoading(false)
-        }
     }
 
-    useEffect(() => {
-        const getAndSetUser = async () => {
-            try {
-                
-            const data = await getMe()
-            console.log(data)
-            setUser(data?.user || null)
-            setLoading(false)
-            
-        } catch (error) {
-                console.log(error)
-                setUser(null)
-        } finally {
-            
-            setLoading(false)
-            }
-        }
-
-        getAndSetUser()
-    }, [])
-
-
-    return {user,loading,handleRegister,handleLogin,handleLogout}
+    return { user, loading, handleRegister, handleLogin, handleLogout }
 }

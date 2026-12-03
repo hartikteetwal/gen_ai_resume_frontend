@@ -1,0 +1,157 @@
+$header-bg: #161b22;
+$header-border: #2a3348;
+$header-text: #e6edf3;
+$header-muted: #8b949e;
+$header-accent: #ff2d78;
+
+.app-header {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid $header-border;
+    background: transparent;
+    color: $header-text;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.app-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.85rem 1.5rem;
+}
+
+.app-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: $header-text;
+    font-size: 0.95rem;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.app-header__brand-mark {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 0.65rem;
+    background: linear-gradient(135deg, $header-accent, #c91d63);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+.app-header__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-left: auto;
+}
+
+.app-header__reports,
+.app-header__logout {
+    display: inline-flex;
+    min-height: 2.45rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid transparent;
+    border-radius: 0.6rem;
+    color: $header-muted;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: color 0.18s, border-color 0.18s, background-color 0.18s;
+
+    &:hover,
+    &:focus-visible {
+        border-color: rgba($header-accent, 0.3);
+        background: rgba($header-accent, 0.08);
+        color: #ff8bb5;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $header-accent;
+        outline-offset: 2px;
+    }
+}
+
+.app-header__reports--active {
+    background: rgba($header-accent, 0.1);
+    color: $header-accent;
+}
+
+.app-header__user {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-inline: 0.35rem;
+    color: $header-text;
+    font-size: 0.84rem;
+    white-space: nowrap;
+}
+
+.app-header__avatar {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid rgba($header-accent, 0.4);
+    border-radius: 50%;
+    background: rgba($header-accent, 0.12);
+    color: #ff8bb5;
+    font-weight: 750;
+}
+
+.app-header__logout {
+    border-color: $header-border;
+    background: transparent;
+    color: $header-text;
+    cursor: pointer;
+
+    &:disabled {
+        cursor: wait;
+        opacity: 0.65;
+    }
+}
+
+.app-header__error {
+    margin: 0.75rem 0 0;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid rgba(#ff6b6b, 0.3);
+    border-radius: 0.55rem;
+    background: rgba(#ff6b6b, 0.08);
+    color: #ff9a9a;
+    font-size: 0.82rem;
+}
+
+@media (max-width: 520px) {
+    .app-header__inner {
+        gap: 0.75rem;
+    }
+
+    .app-header__actions {
+        gap: 0.3rem;
+    }
+
+    .app-header__reports,
+    .app-header__logout {
+        padding-inline: 0.6rem;
+        font-size: 0.78rem;
+    }
+
+    .app-header__username {
+        display: none;
+    }
+}

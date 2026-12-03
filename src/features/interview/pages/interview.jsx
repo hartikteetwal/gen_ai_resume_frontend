@@ -109,10 +109,7 @@ const Interview = () => {
                     </svg>
                     <span>Back to Home</span>
                 </button>
-                <div className='interview-topbar__title'>
-                    <span className='interview-topbar__label'>YOUR INTERVIEW PLAN</span>
-                    <strong>{report.title || 'Interview Report'}</strong>
-                </div>
+                <span className='interview-topbar__label'>Your Interview Plan</span>
             </header>
             <div className='interview-layout'>
 
